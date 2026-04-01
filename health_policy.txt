@@ -1,0 +1,88 @@
+HEALTH INSURANCE POLICY — SAMPLE DOCUMENT
+Policy ID: HLT-2024-DEMO
+Effective Date: January 1, 2024
+
+=== SECTION 1: COVERAGE OVERVIEW ===
+This policy provides comprehensive health insurance coverage for the named insured
+and eligible dependents. Coverage includes hospitalisation, outpatient care, emergency
+services, mental health, and preventive care.
+
+=== SECTION 2: IN-NETWORK BENEFITS ===
+2.1 Hospitalisation
+    - Inpatient care: Covered at 90% after deductible
+    - Semi-private room: Fully covered up to 30 days per admission
+    - ICU/CCU: Covered at 100% in emergencies
+
+2.2 Outpatient Services
+    - Primary care visits: Rs. 300 copay per visit
+    - Specialist visits: Rs. 600 copay per visit
+    - Diagnostic tests (blood, urine, imaging): Covered at 80%
+
+2.3 Emergency Services
+    - Emergency room visits: Rs. 1,500 copay, waived if admitted
+    - Ambulance services: Covered at 80% (ground); 70% (air)
+
+=== SECTION 3: EXCLUSIONS ===
+3.1 Pre-Existing Conditions
+    Pre-existing conditions are covered after a 12-month waiting period from
+    the policy effective date. Congenital conditions are covered from birth
+    for children added within 30 days of birth.
+
+3.2 Cosmetic Procedures
+    Cosmetic or elective procedures not medically necessary are excluded,
+    unless resulting from an accident covered under this policy.
+
+3.3 Experimental Treatments
+    Treatments classified as experimental by the medical board are excluded.
+
+=== SECTION 4: MENTAL HEALTH COVERAGE ===
+4.1 Inpatient Mental Health
+    Inpatient psychiatric care is covered at the same rate as medical/surgical
+    inpatient stays (Section 2.1 applies).
+
+4.2 Outpatient Mental Health
+    - Individual therapy: 30 sessions per year, Rs. 400 copay
+    - Group therapy: 52 sessions per year, Rs. 200 copay
+    - Teletherapy: Covered at same rate as in-person
+
+4.3 Substance Use Disorder
+    Detoxification and rehabilitation programs are covered up to 60 days
+    inpatient and 120 outpatient sessions per year.
+
+=== SECTION 5: CLAIMS PROCEDURE ===
+5.1 Filing a Claim
+    Claims must be filed within 90 days of the date of service.
+    Submit via: claims@insurer.com | Online portal | Phone: 1800-XXX-XXXX
+
+5.2 Required Documents
+    - Completed claim form (Form CLM-001)
+    - Original bills and receipts
+    - Doctor's prescription and diagnosis report
+    - Policy ID card copy
+
+5.3 Processing Time
+    In-network claims: 15 business days
+    Out-of-network claims: 30 business days
+
+=== SECTION 6: DEDUCTIBLE & OUT-OF-POCKET ===
+6.1 Individual Deductible: Rs. 10,000 per policy year
+6.2 Family Deductible: Rs. 25,000 per policy year
+6.3 Out-of-Pocket Maximum (Individual): Rs. 50,000 per policy year
+6.4 Out-of-Pocket Maximum (Family): Rs. 1,00,000 per policy year
+
+After the out-of-pocket maximum is met, the plan pays 100% of covered expenses
+for the remainder of the policy year.
+
+=== SECTION 7: PREVENTIVE CARE ===
+Preventive care services are covered at 100% with no deductible when received
+from an in-network provider. This includes:
+- Annual physical exams
+- Vaccinations (as per government schedule)
+- Cancer screenings (mammogram, colonoscopy, pap smear)
+- Well-baby and well-child visits
+
+=== SECTION 8: PRESCRIPTION DRUG COVERAGE ===
+Tier 1 (Generic): Rs. 100 copay per 30-day supply
+Tier 2 (Preferred Brand): Rs. 350 copay per 30-day supply
+Tier 3 (Non-Preferred Brand): Rs. 700 copay per 30-day supply
+Specialty drugs: 20% coinsurance after deductible, max Rs. 2,000 per month

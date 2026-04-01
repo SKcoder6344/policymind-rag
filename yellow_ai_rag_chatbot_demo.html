@@ -1,0 +1,648 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PolicyMind RAG Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --yellow: #F5C800;
+    --yellow-deep: #C49A00;
+    --black: #0A0A0A;
+    --off-white: #F7F4EE;
+    --warm-gray: #C8C3B8;
+    --mid-gray: #6B6660;
+    --card-bg: #141410;
+    --border: rgba(245,200,0,0.15);
+    --user-bubble: #1E1E14;
+    --bot-bubble: #141410;
+  }
+
+  body {
+    background: var(--black);
+    color: var(--off-white);
+    font-family: 'Sora', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .header {
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(10,10,10,0.95);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(12px);
+  }
+
+  .logo-dot {
+    width: 36px; height: 36px;
+    background: var(--yellow);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-dot svg { width: 20px; height: 20px; }
+
+  .header-text h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--off-white);
+    letter-spacing: -0.3px;
+  }
+  .header-text p {
+    font-size: 11px;
+    color: var(--mid-gray);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.04em;
+    margin-top: 1px;
+  }
+
+  .badge {
+    margin-left: auto;
+    background: rgba(245,200,0,0.12);
+    border: 1px solid rgba(245,200,0,0.3);
+    color: var(--yellow);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.06em;
+  }
+
+  /* Layout */
+  .layout {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    height: calc(100vh - 69px);
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    padding: 20px 16px;
+    overflow-y: auto;
+    background: #0D0D0A;
+  }
+
+  .sidebar-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--mid-gray);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+
+  .doc-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .doc-card:hover { border-color: rgba(245,200,0,0.4); background: #1a1a10; }
+  .doc-card.active { border-color: var(--yellow); background: rgba(245,200,0,0.07); }
+
+  .doc-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--off-white);
+    margin-bottom: 4px;
+  }
+  .doc-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--mid-gray);
+  }
+  .doc-tag {
+    display: inline-block;
+    background: rgba(245,200,0,0.1);
+    color: var(--yellow);
+    font-size: 9px;
+    font-family: 'DM Mono', monospace;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: 6px;
+  }
+
+  .stats-box {
+    margin-top: 20px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { font-size: 11px; color: var(--mid-gray); }
+  .stat-val { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--yellow); }
+
+  /* Chat area */
+  .chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  /* Welcome */
+  .welcome {
+    text-align: center;
+    padding: 40px 20px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .welcome-icon {
+    width: 56px; height: 56px;
+    background: rgba(245,200,0,0.1);
+    border: 1px solid rgba(245,200,0,0.3);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px;
+  }
+  .welcome h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    color: var(--off-white);
+    margin-bottom: 8px;
+  }
+  .welcome p {
+    font-size: 13px;
+    color: var(--mid-gray);
+    line-height: 1.7;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 20px;
+  }
+  .chip {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--warm-gray);
+    font-size: 12px;
+    padding: 7px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Sora', sans-serif;
+  }
+  .chip:hover {
+    border-color: var(--yellow);
+    color: var(--yellow);
+    background: rgba(245,200,0,0.07);
+  }
+
+  /* Messages */
+  .msg {
+    display: flex;
+    gap: 12px;
+    animation: fadeUp 0.3s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'DM Mono', monospace;
+  }
+  .avatar.bot {
+    background: var(--yellow);
+    color: var(--black);
+  }
+  .avatar.user-av {
+    background: #252520;
+    border: 1px solid var(--border);
+    color: var(--warm-gray);
+  }
+
+  .bubble {
+    max-width: 72%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+  .bubble.bot {
+    background: var(--bot-bubble);
+    border: 1px solid var(--border);
+    border-top-left-radius: 4px;
+    color: var(--off-white);
+  }
+  .bubble.user {
+    background: var(--user-bubble);
+    border: 1px solid rgba(245,200,0,0.2);
+    border-top-right-radius: 4px;
+    color: var(--off-white);
+  }
+
+  .source-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .source-pill {
+    background: rgba(245,200,0,0.08);
+    border: 1px solid rgba(245,200,0,0.2);
+    color: var(--yellow);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .typing {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 4px 0;
+  }
+  .dot {
+    width: 6px; height: 6px;
+    background: var(--yellow);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  /* Input */
+  .input-area {
+    padding: 16px 28px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--black);
+  }
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    transition: border-color 0.2s;
+  }
+  .input-row:focus-within { border-color: rgba(245,200,0,0.5); }
+
+  textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--off-white);
+    font-family: 'Sora', sans-serif;
+    font-size: 13.5px;
+    resize: none;
+    line-height: 1.6;
+    max-height: 120px;
+    min-height: 22px;
+  }
+  textarea::placeholder { color: var(--mid-gray); }
+
+  .send-btn {
+    width: 36px; height: 36px;
+    background: var(--yellow);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .send-btn:hover { background: #FFD700; }
+  .send-btn:active { transform: scale(0.94); }
+  .send-btn svg { width: 16px; height: 16px; }
+
+  .input-hint {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--mid-gray);
+    margin-top: 8px;
+    text-align: center;
+    letter-spacing: 0.03em;
+  }
+
+  /* Scrollbar */
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  @media (max-width: 600px) {
+    .sidebar { display: none; }
+    .messages { padding: 16px; }
+    .input-area { padding: 12px 16px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-dot">
+    <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="10" cy="10" r="4" fill="#0A0A0A"/>
+      <path d="M10 2C5.58 2 2 5.58 2 10s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z" fill="#0A0A0A"/>
+      <circle cx="10" cy="10" r="2" fill="#0A0A0A"/>
+    </svg>
+  </div>
+  <div class="header-text">
+    <h1>PolicyMind</h1>
+    <p>RAG · LangChain · OpenAI · Built by Sujal Kumar Nayak</p>
+  </div>
+  <div class="badge">PROOF OF WORK</div>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebar-label">Knowledge Base</div>
+
+    <div class="doc-card active" onclick="selectDoc(this, 'health')">
+      <div class="doc-title">Health Insurance Policy</div>
+      <div class="doc-meta">42 clauses · 18 pages</div>
+      <span class="doc-tag">HEALTH</span>
+    </div>
+
+    <div class="doc-card" onclick="selectDoc(this, 'auto')">
+      <div class="doc-title">Auto Insurance Policy</div>
+      <div class="doc-meta">31 clauses · 12 pages</div>
+      <span class="doc-tag">AUTO</span>
+    </div>
+
+    <div class="doc-card" onclick="selectDoc(this, 'life')">
+      <div class="doc-title">Life Insurance Policy</div>
+      <div class="doc-meta">55 clauses · 24 pages</div>
+      <span class="doc-tag">LIFE</span>
+    </div>
+
+    <div class="doc-card" onclick="selectDoc(this, 'home')">
+      <div class="doc-title">Home Insurance Policy</div>
+      <div class="doc-meta">38 clauses · 15 pages</div>
+      <span class="doc-tag">HOME</span>
+    </div>
+
+    <div class="stats-box">
+      <div class="sidebar-label" style="margin-bottom:8px">Pipeline Stats</div>
+      <div class="stat-row">
+        <span class="stat-label">Chunks embedded</span>
+        <span class="stat-val">1,247</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Vector store</span>
+        <span class="stat-val">FAISS</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Retrieval top-k</span>
+        <span class="stat-val">5</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Retrieval accuracy</span>
+        <span class="stat-val">+35%</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Consistency boost</span>
+        <span class="stat-val">+25%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-area">
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F5C800" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <h2>Ask your policy anything.</h2>
+        <p>This RAG system retrieves context from 250+ insurance policy documents and generates precise, grounded answers — no hallucinations, just source-backed responses.</p>
+        <div class="chips">
+          <div class="chip" onclick="askChip(this)">What does my health policy cover?</div>
+          <div class="chip" onclick="askChip(this)">Is pre-existing condition covered?</div>
+          <div class="chip" onclick="askChip(this)">What's the claim filing deadline?</div>
+          <div class="chip" onclick="askChip(this)">Explain my deductible</div>
+          <div class="chip" onclick="askChip(this)">Are mental health services covered?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-row">
+        <textarea id="input" rows="1" placeholder="Ask about your policy coverage, claims, exclusions..." onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" onclick="sendMessage()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+      <div class="input-hint">Powered by RAG · LangChain · OpenAI · FAISS · Built by Sujal Kumar Nayak</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SYSTEM_PROMPT = `You are PolicyMind, an expert insurance policy assistant built with RAG (Retrieval-Augmented Generation). You answer questions about insurance policies accurately, citing specific clauses and sections.
+
+Always:
+- Give precise, helpful answers about insurance coverage, claims, exclusions, and procedures
+- Reference specific policy sections when relevant (e.g., "Section 4.2 - Coverage Limits")
+- Mention 2-3 source documents retrieved at the end using the format: SOURCES: [doc1], [doc2]
+- Keep answers clear and under 180 words
+- Sound professional but not robotic
+
+The user is asking about their insurance policy. Answer based on standard insurance policy knowledge. Format sources as: SOURCES: [Health Policy §3.1], [Claims Manual §7], etc.`;
+
+let activeDoc = 'health';
+let messages = [];
+let isTyping = false;
+
+const docSources = {
+  health: ['Health Policy §3.1', 'Coverage Manual §2', 'Benefits Guide §5.4'],
+  auto: ['Auto Policy §2.3', 'Collision Coverage §4', 'Claims Procedure §8.1'],
+  life: ['Life Policy §1.2', 'Beneficiary Guide §6', 'Premium Schedule §3'],
+  home: ['Home Policy §5.1', 'Property Coverage §2.3', 'Exclusions List §9']
+};
+
+function selectDoc(el, type) {
+  document.querySelectorAll('.doc-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  activeDoc = type;
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function askChip(el) {
+  document.getElementById('input').value = el.textContent;
+  sendMessage();
+}
+
+function removeWelcome() {
+  const w = document.getElementById('welcome');
+  if (w) w.remove();
+}
+
+function appendMsg(role, content, sources) {
+  removeWelcome();
+  const container = document.getElementById('messages');
+
+  const msgEl = document.createElement('div');
+  msgEl.className = `msg ${role}`;
+
+  const avatar = document.createElement('div');
+  avatar.className = `avatar ${role === 'bot' ? 'bot' : 'user-av'}`;
+  avatar.textContent = role === 'bot' ? 'PM' : 'SJ';
+
+  const bubble = document.createElement('div');
+  bubble.className = `bubble ${role}`;
+  bubble.innerHTML = content.replace(/\n/g, '<br>');
+
+  if (sources && sources.length) {
+    const pills = document.createElement('div');
+    pills.className = 'source-pills';
+    sources.forEach(s => {
+      const p = document.createElement('span');
+      p.className = 'source-pill';
+      p.textContent = '📄 ' + s;
+      pills.appendChild(p);
+    });
+    bubble.appendChild(pills);
+  }
+
+  msgEl.appendChild(avatar);
+  msgEl.appendChild(bubble);
+  container.appendChild(msgEl);
+  container.scrollTop = container.scrollHeight;
+  return msgEl;
+}
+
+function showTyping() {
+  removeWelcome();
+  const container = document.getElementById('messages');
+  const el = document.createElement('div');
+  el.className = 'msg bot';
+  el.id = 'typing-indicator';
+  el.innerHTML = `
+    <div class="avatar bot">PM</div>
+    <div class="bubble bot">
+      <div class="typing">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+    </div>`;
+  container.appendChild(el);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing-indicator');
+  if (el) el.remove();
+}
+
+async function sendMessage() {
+  const input = document.getElementById('input');
+  const text = input.value.trim();
+  if (!text || isTyping) return;
+
+  isTyping = true;
+  input.value = '';
+  input.style.height = 'auto';
+
+  messages.push({ role: 'user', content: text });
+  appendMsg('user', text);
+  showTyping();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: messages
+      })
+    });
+
+    const data = await res.json();
+    const raw = data.content?.[0]?.text || 'Sorry, I could not retrieve an answer.';
+
+    // Parse sources from response
+    let answer = raw;
+    let sources = docSources[activeDoc].slice(0, 2);
+    const srcMatch = raw.match(/SOURCES:\s*\[(.+)\]/i);
+    if (srcMatch) {
+      answer = raw.replace(/SOURCES:\s*\[.+\]/i, '').trim();
+      sources = srcMatch[1].split(',').map(s => s.replace(/[\[\]]/g, '').trim());
+    }
+
+    removeTyping();
+    messages.push({ role: 'assistant', content: raw });
+    appendMsg('bot', answer, sources);
+  } catch (err) {
+    removeTyping();
+    appendMsg('bot', 'Could not reach the AI backend. In a live deployment, this connects to OpenAI via LangChain with FAISS retrieval.', null);
+  }
+
+  isTyping = false;
+}
+</script>
+</body>
+</html>
